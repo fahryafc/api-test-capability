@@ -1,0 +1,79 @@
+name: api-test-capability
+
+services:
+  rabbitmq:
+    image: rabbitmq:3.13-management
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7.4-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: capability
+      POSTGRES_USER: capability
+      POSTGRES_PASSWORD: capability
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U capability -d capability"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  service-b:
+    build:
+      context: .
+      dockerfile: service-b/Dockerfile
+    environment:
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: 5672
+      RABBITMQ_USERNAME: guest
+      RABBITMQ_PASSWORD: guest
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      DATABASE_URL: jdbc:postgresql://postgres:5432/capability
+      DATABASE_USERNAME: capability
+      DATABASE_PASSWORD: capability
+      SESSION_TTL: 30m
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+  service-a:
+    build:
+      context: .
+      dockerfile: service-a/Dockerfile
+    environment:
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: 5672
+      RABBITMQ_USERNAME: guest
+      RABBITMQ_PASSWORD: guest
+      PORT: 8080
+      REQUEST_TIMEOUT: 8s
+    ports:
+      - "8080:8080"
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      service-b:
+        condition: service_started
+    restart: unless-stopped
+
+volumes:
+  postgres-data:

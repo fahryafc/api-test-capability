@@ -1,0 +1,9 @@
+.cache/
+.DS_Store
+
+# Java builds
+target/
+*.class
+
+# Runtime logs
+*.log

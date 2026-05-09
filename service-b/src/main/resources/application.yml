@@ -1,0 +1,38 @@
+spring:
+  application:
+    name: service-b
+  main:
+    web-application-type: none
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USERNAME:guest}
+    password: ${RABBITMQ_PASSWORD:guest}
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/capability}
+    username: ${DATABASE_USERNAME:capability}
+    password: ${DATABASE_PASSWORD:capability}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+
+app:
+  session-ttl: ${SESSION_TTL:30m}
+  rabbitmq:
+    request-exchange: capability.requests
+    response-exchange: capability.responses
+    response-routing-key: service-a.response
+    login-queue: service-b.auth.login.requests
+    login-routing-key: auth.login.request
+    payment-advice-queue: service-b.payment-advice.requests
+    payment-advice-routing-key: payments.advice.request
+

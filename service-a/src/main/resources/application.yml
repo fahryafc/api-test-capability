@@ -1,0 +1,22 @@
+server:
+  port: ${PORT:8080}
+
+spring:
+  application:
+    name: service-a
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USERNAME:guest}
+    password: ${RABBITMQ_PASSWORD:guest}
+
+app:
+  request-timeout: ${REQUEST_TIMEOUT:8s}
+  rabbitmq:
+    request-exchange: capability.requests
+    response-exchange: capability.responses
+    response-queue: service-a.responses
+    response-routing-key: service-a.response
+    login-routing-key: auth.login.request
+    payment-advice-routing-key: payments.advice.request
+
